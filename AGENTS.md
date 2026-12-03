@@ -127,10 +127,18 @@ directory, where shared links keep the sibling checkouts (`../godot-4.5.1-stable
 valid. `scripts/worktree-admin.py inventory` shows the registered checkouts; `migrate` and `prune` preview by
 default and require `--apply`.
 
-## Public tree
+## Public and private material
 
-Keep internal research, plans, handoffs, and machine-specific results out of the public tree.
-Source comments should explain the contract and its rationale.
+This repository is public. Internal R&D lives in the private companion `tfoxy/godot-scene-web-internal`,
+checked out at `private/`. The agent config installer links that checkout into worktrees.
 
-`scripts/check-public-tree.py` enforces a Markdown allowlist and a denylist in `pnpm check`,
-the pre-push hook, and CI. Add each new public `.md` file to `scripts/public-tree.conf`.
+- Public material includes code, tests, fixtures, contracts, contributor and integration docs, and
+  benchmarks with instructions.
+- Keep research reports, performance investigations, results, handoffs, plans, internal agent
+  configuration and device specifics in `private/`.
+- Source comments should state the contract and the reason. Keep private references and results out of
+  public commits, PR bodies, release notes and CI logs.
+- `scripts/check-public-tree.py` enforces a Markdown allowlist and a denylist in `pnpm check`, the pre-push
+  hook, and CI. Add each new public `.md` file to `scripts/public-tree.conf`.
+
+@private/AGENTS.md
