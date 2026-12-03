@@ -19,14 +19,15 @@
 // LAUNCH: `--headless=new --enable-gpu --use-angle=vulkan`, DISPLAY and WAYLAND_DISPLAY removed:
 // the real GPU, no window, never headed, never Xvfb (Xvfb does not contain a headed Chromium
 // under Wayland).
-// Opt in with GSW_CANVAS_ITEMS_PIXEL=1. The wasm is built first by
-// `packages/canvas-rs/rust-prototype/scripts/build-canvas-items-test.sh` (cargo, offline, incremental).
+// Opt in with GSW_CANVAS_ITEMS_PIXEL=1. The suite builds the wasm in the godot-scenewire
+// sibling (override with SCENE_WEB_SCENEWIRE_ROOT) and skips if its build script is absent.
 //
 // Artifacts (never committed): `artifacts/canvas-items-pixel/<case>-f<frame>-{rust,ts}.png`.
 
 import { execFileSync } from "node:child_process";
+import { statSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Browser, chromium, type Page } from "@playwright/test";
 import * as esbuild from "esbuild";
@@ -46,16 +47,28 @@ import { compareRgbaBuffers } from "../src/image-diff";
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, "..", "..", "..");
 const ARTIFACTS = join(ROOT, "artifacts", "canvas-items-pixel");
-const WASM = process.env.GSW_CANVAS_ITEMS_WASM ?? join(ARTIFACTS, "wasm");
-const BUILD = join(
+const WASM = resolve(
   ROOT,
-  "packages",
-  "canvas-rs",
-  "rust-prototype",
-  "scripts",
-  "build-canvas-items-test.sh",
+  process.env.GSW_CANVAS_ITEMS_WASM ??
+    process.env.GSW_CANVAS_ITEMS_OUT ??
+    join(ARTIFACTS, "wasm"),
+);
+const SCENEWIRE_ROOT = resolve(
+  ROOT,
+  process.env.SCENE_WEB_SCENEWIRE_ROOT || "../godot-scenewire",
+);
+const BUILD = join(
+  SCENEWIRE_ROOT,
+  "packages/canvas-rs/rust-prototype/scripts/build-canvas-items-test.sh",
 );
 const ENABLED = process.env.GSW_CANVAS_ITEMS_PIXEL === "1";
+const HAS_BUILDER =
+  ENABLED && statSync(BUILD, { throwIfNoEntry: false })?.isFile();
+if (ENABLED && !HAS_BUILDER) {
+  process.stdout.write(
+    `Skipping canvas-items parity: build script not found at ${BUILD}\n`,
+  );
+}
 const CASES = buildCases().map((c) => c.name);
 
 interface Diff {
@@ -175,12 +188,24 @@ function failed(verdicts: Verdict[]): boolean {
   );
 }
 
-describe.skipIf(!ENABLED)(
+describe.skipIf(!HAS_BUILDER)(
   "canvas-items (Rust) against G7c's TypeScript executor, byte-identical",
   () => {
     beforeAll(async () => {
-      if (!process.env.GSW_CANVAS_ITEMS_WASM)
-        execFileSync(BUILD, { stdio: "inherit" });
+      if (!process.env.GSW_CANVAS_ITEMS_WASM) {
+        execFileSync("mise", ["exec", "--", "bash", BUILD], {
+          cwd: SCENEWIRE_ROOT,
+          env: {
+            ...process.env,
+            GSW_CANVAS_ITEMS_OUT: WASM,
+            GSW_CANVAS_ITEMS_TARGET: resolve(
+              ROOT,
+              process.env.GSW_CANVAS_ITEMS_TARGET ?? join(ARTIFACTS, "target"),
+            ),
+          },
+          stdio: "inherit",
+        });
+      }
       const glue = await readFile(join(WASM, "canvas_items.js"));
       const wasm = await readFile(join(WASM, "canvas_items_bg.wasm"));
       const types = await readFile(join(WASM, "canvas_items.d.ts"), "utf8");

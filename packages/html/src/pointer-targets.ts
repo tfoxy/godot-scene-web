@@ -1,8 +1,7 @@
-// Pointer targets (docs/input.md "Pointer targets (opt-in)"): which Godot node a page point is
-// over in a scene this package rendered. `htmlPointerTargetResolver(model)` is the html resolver for
-// `@scenewire/input/pointer`'s `resolveTarget`: `elementFromPoint`, the closest
+// Pointer targets identify which Godot node a page point is over in a scene this package rendered.
+// `htmlPointerTargetResolver(model)` uses `elementFromPoint`, the closest
 // `[data-godot-path]`, and `local` from that element's client rect scaled to the Control's size in
-// the model. It returns a structural hit and imports nothing from the input package.
+// the model.
 //
 // `elementFromPoint` honours `pointer-events`, and the model maps `mouse_filter = IGNORE` to
 // `pointer-events: none`, so an ignoring Control is skipped as Godot's own GUI picking skips it.

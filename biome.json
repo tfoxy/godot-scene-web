@@ -6,16 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**",
-      "!packages/hb-gpu/vendor/hb-gpu.mjs",
-      "!render-stream/protocol/golden",
-      "!render-stream/protocol/golden-1",
-      "!render-stream/protocol/golden-2",
-      "!render-stream/protocol/golden-*",
-      "!render-stream/protocol/features",
-      "!render-stream/fixtures/**/*.json"
-    ]
+    "includes": ["**", "!packages/hb-gpu/vendor/hb-gpu.mjs"]
   },
   "formatter": {
     "enabled": true,

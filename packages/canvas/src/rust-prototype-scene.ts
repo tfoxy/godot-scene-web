@@ -1,4 +1,7 @@
-/** Scene/2 serializer for the Rust WebGL renderer. Pixel uploads remain caller-owned. */
+/**
+ * Scene/2 serializer for the Rust WebGL renderer. Pixel uploads remain caller-owned.
+ * Scene/2 is the wire contract with godot-scenewire's `packages/canvas-rs/rust-prototype` crate.
+ */
 
 import {
   BLEND_ADD,

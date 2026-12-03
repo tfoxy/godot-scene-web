@@ -1,6 +1,8 @@
 // @vitest-environment node
+import { statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { transpileGodotItemShader } from "@godot-scene-web/effects/shaders";
 import { chromium } from "@playwright/test";
 import { describe, expect, it } from "vitest";
@@ -9,15 +11,40 @@ import {
   type ItemsCase,
 } from "../../test-harness/src/canvas-pixel/canvas-items-cases";
 
-// Uses the canvas-items test wasm built by the repository's canvas pixel runner.
-describe.skipIf(process.env.GSW_CANVAS_ITEMS_PIXEL !== "1")(
+// Uses the canvas-items test wasm built by the godot-scenewire sibling checkout.
+const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+const WASM = resolve(
+  ROOT,
+  process.env.GSW_CANVAS_ITEMS_WASM ??
+    process.env.GSW_CANVAS_ITEMS_OUT ??
+    "artifacts/canvas-items-pixel/wasm",
+);
+const BUILD = resolve(
+  ROOT,
+  process.env.SCENE_WEB_SCENEWIRE_ROOT || "../godot-scenewire",
+  "packages/canvas-rs/rust-prototype/scripts/build-canvas-items-test.sh",
+);
+const GLUE_PATH = join(WASM, "canvas_items.js");
+const WASM_PATH = join(WASM, "canvas_items_bg.wasm");
+const ENABLED = process.env.GSW_CANVAS_ITEMS_PIXEL === "1";
+const MISSING_FILE = ENABLED
+  ? [BUILD, GLUE_PATH, WASM_PATH].find(
+      (path) => !statSync(path, { throwIfNoEntry: false })?.isFile(),
+    )
+  : undefined;
+if (MISSING_FILE) {
+  process.stdout.write(
+    `Skipping logical TEXTURE_PIXEL_SIZE parity: required file not found at ${MISSING_FILE}\n`,
+  );
+}
+
+describe.skipIf(!ENABLED || MISSING_FILE !== undefined)(
   "logical TEXTURE_PIXEL_SIZE on WebGL2",
   () => {
     it("tracks logical images, white and resized surface aliases in both shader stages", async () => {
-      const dir = resolve("artifacts/canvas-items-pixel/wasm");
       const [glue, wasm] = await Promise.all([
-        readFile(resolve(dir, "canvas_items.js")),
-        readFile(resolve(dir, "canvas_items_bg.wasm")),
+        readFile(GLUE_PATH),
+        readFile(WASM_PATH),
       ]);
       const env = { ...process.env };
       delete env.DISPLAY;

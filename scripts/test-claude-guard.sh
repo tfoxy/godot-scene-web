@@ -105,7 +105,7 @@ expect allow 'biome check .'
 expect allow 'vitest run packages/tscn-parser'
 expect allow 'bash scripts/install-agent-config.sh'
 
-echo "== must warn: git push outside the remote wrapper =="
+echo "== must warn: git push =="
 expect warn 'git push'
 expect warn 'git push origin main'
 expect warn 'git push --tags'
@@ -122,7 +122,7 @@ expect warn 'env GIT_SSH=x git -c core.x=y push origin topic'
 strong() { # strong <yes|no> <cmd> — the stronger text appears (or not), under both harnesses
   local want="$1" cmd="$2" out has_strong
   out="$(jq -n --arg c "$cmd" --arg d "$REPO" '{cwd:$d,tool_input:{command:$c}}' | bash "$GUARD")"
-  if printf '%s' "$out" | grep -q 'npm/NuGet publish'; then has_strong=yes; else has_strong=no; fi
+  if printf '%s' "$out" | grep -q 'triggers npm publishing'; then has_strong=yes; else has_strong=no; fi
   if [ "$has_strong" = "$want" ]; then pass=$((pass+1)); else
     fail=$((fail+1)); printf 'FAIL  strong-text want=%s got=%s  %s\n' "$want" "$has_strong" "$cmd" >&2
   fi
@@ -138,10 +138,7 @@ for c in 'git push origin topic' 'git push -u origin topic' 'git -C /tmp/y push 
   strong no "$c"
 done
 
-echo "== must allow: sanctioned wrapper and non-push git =="
-expect allow 'scripts/remote-validate.sh --only pure'
-expect allow 'bash scripts/remote-validate.sh --only bench-instr --no-wait'
-expect allow 'scripts/remote-run-branch.sh list'
+echo "== must allow: non-push git =="
 expect allow 'git status'
 expect allow 'git log --grep push'
 expect allow 'git stash push -m wip'

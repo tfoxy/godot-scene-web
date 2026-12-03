@@ -94,15 +94,6 @@ importers:
         specifier: ^8.0.11
         version: 8.0.14(@types/node@25.9.1)(esbuild@0.28.0)(tsx@4.22.3)
 
-  packages/browser-harness:
-    dependencies:
-      pixelmatch:
-        specifier: ^7.2.0
-        version: 7.2.0
-      sharp:
-        specifier: ^0.34.5
-        version: 0.34.5
-
   packages/canvas:
     dependencies:
       '@godot-scene-web/canvas-effects':
@@ -125,8 +116,6 @@ importers:
         version: link:../effects
 
   packages/core: {}
-
-  packages/direct-peer: {}
 
   packages/effects: {}
 
@@ -163,8 +152,6 @@ importers:
       '@godot-scene-web/tscn-parser':
         specifier: workspace:*
         version: link:../tscn-parser
-
-  packages/input: {}
 
   packages/layout:
     dependencies:
@@ -219,8 +206,6 @@ importers:
       '@godot-scene-web/tscn-parser':
         specifier: workspace:*
         version: link:../tscn-parser
-
-  packages/render-stream-client: {}
 
   packages/scene-graph:
     dependencies:

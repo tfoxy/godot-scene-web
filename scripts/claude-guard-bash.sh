@@ -78,9 +78,7 @@ done < <(printf '%s' "$cmd" | grep -Eo "$git_add_re")
 # --- private companion guard (end) ------------------------------------------------------------
 
 # ---------------------------------------------------------------------------------------------
-# 2. WARN: `git push`. The only sanctioned push path is scripts/remote-validate.sh, which pushes to
-#    refs/heads/remote-run/* as a child process (so this guard never sees it); any literal
-#    `git push` on the command line is therefore outside the wrapper. Warn, never block.
+# 2. WARN: `git push` requires an explicit user request. Warn, never block.
 #    `git` in command position (a quoted `echo git push` also warns — acceptable for a warning),
 #    then global options (-C dir, -c k=v, --git-dir=…, --no-pager, …), then `push` as a word.
 #    `git stash push` and `git log --grep push` do not match: the subcommand must be `push`.
@@ -97,9 +95,9 @@ if has "$git_push_re"; then
   printf '%s\n' "$push_args" | grep -Eq '(--mirror|--all|--force|[[:space:]]-[A-Za-z]*f[A-Za-z]*([[:space:]]|$)|[[:space:]]\+[^[:space:]])' && strong=1
   printf '%s\n' "$push_args" | grep -Eq '^([[:space:]]+-[^[:space:]]*)*([[:space:]]+[^[:space:]-][^[:space:]]*)?[[:space:]]*$' && strong=1
   if [ "$strong" -eq 1 ]; then
-    warn "STOP: this \`git push\` may touch main, a tag, or force-update a ref (a bare \`git push\`/\`git push origin\` pushes the CURRENT branch, which may be main). A tag push fires the real GitHub Release plus npm/NuGet publish. Pushes go only through scripts/remote-validate.sh (to remote-run/*); never push main or tags unless the user asked for it in this session."
+    warn "STOP: this \`git push\` may touch main, a tag, or force-update a ref (a bare \`git push\`/\`git push origin\` pushes the CURRENT branch, which may be main). A version tag push triggers npm publishing. Push only when the user asked for it in this session."
   fi
-  warn "Pushes go only through scripts/remote-validate.sh (to remote-run/*). Never push main or tags unless the user asked for it in this session."
+  warn "Push only when the user asked for it in this session."
 fi
 
 # ---------------------------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`godot-scene-web` is a generic Godot scene-to-web toolkit. It parses Godot text resources, computes a documented Control layout subset, renders DOM/CSS, exposes Vue components, and validates browser geometry against live Godot inspection.
+`godot-scene-web` is a generic Godot scene-to-web toolkit. It parses Godot text resources, computes a documented Control layout subset, renders DOM/CSS and GPU canvas draws, exposes Vue components, and validates browser geometry against live Godot inspection.
 
 ## Godot References
 
@@ -56,7 +56,7 @@ mise exec -- godot --version
 
 Do not run package managers outside the repo root unless a package-specific command requires it.
 
-Heavy scripts queue through `scripts/heavy.sh` (rig's machine-wide admission queue); you don't need to do anything. If a command seems stuck, run `rig queue`. Exit 75 is a queue timeout, not a failure: retry.
+Heavy scripts use `scripts/heavy.sh` to queue through rig when available. They run directly in CI and on machines without rig. If a queued command seems stuck, run `rig queue`. Retry exit 75, which indicates a queue timeout.
 
 **TypeScript 7.** `tsc` (and therefore `pnpm typecheck`) is TypeScript 7.1 beta, the Go compiler. It has no
 in-process compiler API, so `import ts from "typescript"` does not work: code that needs to parse TypeScript uses
@@ -74,10 +74,7 @@ load 7.x.
 
 Full rules, and the release runbook, in [docs/commit-and-release.md](docs/commit-and-release.md).
 
-- **Commit your finished work** — don't leave it uncommitted or ask whether to. Do not push or
-  create tags without an explicit request, except for pushes required by the documented remote
-  validation workflow. Its temporary validation refs and workflow staging are authorized as part
-  of validation; main, release branches and tags are not covered by that exception.
+- Commit finished work. Do not push or create tags without an explicit request.
 - On `main`, `scripts/githooks/commit-msg` enforces the format. **Feature branches are unchecked**;
   `main` gets one squash commit per change.
 
@@ -130,21 +127,10 @@ directory, where shared links keep the sibling checkouts (`../godot-4.5.1-stable
 valid. `scripts/worktree-admin.py inventory` shows the registered checkouts; `migrate` and `prune` preview by
 default and require `--apply`.
 
-## Public and private material
+## Public tree
 
-This repository is public. Internal R&D lives in the private companion `tfoxy/godot-scene-web-internal`, checked out at
-`private/` (gitignored; `scripts/install-agent-config.sh` links every worktree's `private` to the main checkout's).
-Maintainers with access: `git clone git@github.com:tfoxy/godot-scene-web-internal.git private`.
+Keep internal research, plans, handoffs, and machine-specific results out of the public tree.
+Source comments should explain the contract and its rationale.
 
-- **Public:** code, tests, fixtures, wire and file-format specs, user, integration and contributor docs, and
-  benchmarks with instructions to run them.
-- **Private** (at `private/<original path>`): research reports and results, experiment write-ups, performance
-  investigations and ledgers, handoffs, plans and roadmaps, design explorations, agent definitions and skills that
-  encode project expertise, device and rig specifics.
-- Source comments state the contract and the reason, not the measurement log: no device numbers, round or gate tags,
-  or citations of private documents.
-- Public commits, PR bodies, release notes and CI logs never quote or cite `private/` content.
-- `scripts/check-public-tree.py` enforces a markdown allowlist and a denylist (`pnpm check`/validate, the pre-push
-  hook, CI). A new public `.md` file must be added to `scripts/public-tree.conf`.
-
-@private/AGENTS.md
+`scripts/check-public-tree.py` enforces a Markdown allowlist and a denylist in `pnpm check`,
+the pre-push hook, and CI. Add each new public `.md` file to `scripts/public-tree.conf`.

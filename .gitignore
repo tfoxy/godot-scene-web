@@ -30,14 +30,6 @@ playwright-report/
 test-results/
 artifacts/
 .sts2/
-packages/canvas-rs/rust-prototype/target/
-packages/canvas-rs/rust-draw-list/target/
-render-stream/rs-core/target/
-render-stream/rs-core-capi/target/
-render-stream/rs-net/target/
-render-stream/web/gsw-rs/target/
-# The native receiver's GDExtension adapter (G7xn), built by scripts/build-rs-core-ext.sh.
-render-stream/receiver/ext/build/
 # Explicit (already covered by artifacts/): perf-harness traces, screenshots, chrome profiles and the
 # multi-MB generated atlas page. Never commit any of it.
 artifacts/perf/
@@ -65,15 +57,6 @@ fixtures/assets/fonts/roboto-msdf/*.ttf
 # Playground particle-verify harness: a machine-local symlink to an external Godot
 # project (recreate per scripts/serve note); never committed or linted.
 apps/playground/public/recovered
-
-# Gate -1 render-stream capture library: CMake build tree and the .gdextension
-# file CMake generates into it with absolute paths.
-render-stream/capture/build/
-render-stream/capture/build-windows/
-render-stream/capture/build-libcxx/
-
-# Android shell spike: staged projects, native libraries, APKs and downloadable script packs.
-render-stream/android-shell/build/
 
 # Android signing credentials never belong in the public tree.
 *.keystore

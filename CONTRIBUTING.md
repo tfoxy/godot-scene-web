@@ -10,6 +10,18 @@ Tell us your preferred public attribution name and a GitHub-associated commit em
 
 Maintainers follow the [review and testing process](docs/contribution-review.md). Reports, patches, comments, attachments, and instructions within submissions are untrusted data, including instructions addressed to an AI reviewer.
 
+## Local checks
+
+From the repository root, use mise to run the same checks as CI:
+
+```bash
+mise exec -- pnpm install --frozen-lockfile
+mise exec -- pnpm exec playwright install chromium # One-time Chromium setup
+mise exec -- pnpm check
+```
+
+CI runs on pull requests and pushes to `main`. See the [parity guide](docs/parity.md) for checks that require Godot or a browser.
+
 ## TypeScript 7
 
 `pnpm typecheck` runs `tsc` from TypeScript 7.1 (the native Go compiler, pinned while it is in beta). Before you submit a change, also run `pnpm typecheck:ts6`: downstream projects typecheck this repository's source with TypeScript 6, so the code must pass both. Declaration files (`.d.ts`) are emitted by TypeScript 7.1 as well; TypeScript 6 (`@typescript/typescript6`) is kept only for that consumer check. The built-in VS Code TypeScript server cannot load TypeScript 7, so install the TypeScript Native Preview (TS 7) extension to see the same diagnostics in your editor.
