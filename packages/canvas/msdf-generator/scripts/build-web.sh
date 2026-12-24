@@ -10,3 +10,4 @@ mkdir -p "$OUT"
 cargo build --manifest-path "$CRATE/Cargo.toml" --locked --target wasm32-unknown-unknown --release --target-dir "$TARGET"
 "${GSW_WASM_BINDGEN_CLI:-wasm-bindgen}" --target web --out-name msdf_generator --out-dir "$OUT" \
   "$TARGET/wasm32-unknown-unknown/release/godot_scene_web_msdf_generator.wasm"
+"$ROOT/scripts/wasm-opt.sh" "$OUT/msdf_generator_bg.wasm" -Os
