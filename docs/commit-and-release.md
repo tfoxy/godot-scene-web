@@ -65,6 +65,8 @@ Rules that keep it cheap:
   it makes "is this visible to a consumer?" a decision rather than an omission.
 - Write it for someone rendering a scene with this, not for the reviewer of the diff: what changes
   in their output, their call site, their build. Name the package, the export, the property.
+- Indent the continuation lines of a wrapped trailer. Each `Changelog:` trailer becomes one entry, so
+  a commit can carry several.
 - `Refs: sts2-couch-coop@<sha>` is an optional second trailer for work that spans the repos — worth
   using, since couch aliases this repo's **source** and pins it by commit for releases.
 
